@@ -1,0 +1,23 @@
+sequenceDiagram
+    autonumber
+    participant FE as Frontend (Chat UI)
+    participant BE as Backend (FastAPI)
+    participant AI as AI Core (LangGraph / LLMService)
+    participant VS as Chroma (Vector Store)
+    participant DB as Postgres (ChatSession & Messages)
+
+    FE->>+BE: POST /chats/{chat_id}/messages {user_message}
+    Note over FE,BE: Authorization: Bearer <JWT>
+    BE->>DB: INSERT Message(role=HUMAN, content, user_id)
+    BE->>+AI: POST /ai/message {chat_id, user_message, user_id}
+    Note over BE,AI: Headers: x-api-key: <AI_KEY>
+    AI->>DB: Load chat context (session, profile, checkpoints)
+    alt faq / course2career / resume / consultant
+      AI->>+VS: Query embeddings
+      VS-->>-AI: relevant documents
+    end
+    AI->>AI: LLM generate response (context + retrieved docs)
+
+    AI-->>-BE: Assistant reply (stream)
+    BE->>DB: INSERT Message(role=ASSISTANT, content)
+    BE-->>-FE: 200 OK / stream response (assistant reply)

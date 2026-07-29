@@ -1,0 +1,25 @@
+sequenceDiagram
+  autonumber
+  participant GH as GitHub Actions
+  participant BE as Backend tests
+  participant FE as Frontend tests
+  participant AI as AI-core tests
+  participant DX as Docker Buildx
+  participant ACR as Azure Container Registry
+  participant DEV as Dev VM (runner)
+  participant PROD as Prod VM (runner)
+
+
+  GH->>BE: lint + pytest
+  GH->>FE: lint + unit test
+  GH->>AI: lint + pytest
+  BE-->>GH: status
+  FE-->>GH: status
+  AI-->>GH: status
+  GH->>DX: build images (no push on PR)
+  alt push/tag/manual
+    DX->>ACR: push images
+    GH->>DEV: deploy compose.dev.yml
+    GH->>GH: wait for manual approval
+    GH->>PROD: deploy compose.prod.yml
+  end

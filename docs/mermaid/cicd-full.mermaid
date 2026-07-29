@@ -1,0 +1,43 @@
+---
+config:
+  theme: neo-dark
+  look: neo
+---
+flowchart TD
+  A[Triggers
+  • PR -> main
+  • Push to main
+  • Manual: workflow_dispatch
+  • Tag: v*] --> B{CI}
+  subgraph L[Lint & Test]
+    direction LR
+    C1[backend]
+    C2[ai-core]
+    C3[frontend]
+  end
+  B --> C1
+  B --> C2
+  B --> C3
+  C1 --> D{Both green?}
+  C2 --> D
+  C3 --> D
+  D -- "no" --> X[Fail CI • upload logs]
+  D -- "yes" --> E[Docker Buildx
+  build images - no push]
+  E --> F{Event type?}
+  F -- "PR only" --> G[Report status ✔
+   no images pushed]
+  F -- "push to main / tag / manual" --> H[Build images]
+  H --> I{Publish images?}
+  I -- "validate only" --> G
+  I -- "yes" --> J[Push to ACR
+  rmit.azurecr.io]
+  J --> K[Deploy DEV
+  self-hosted runner on dev VM
+  compose.prod.yml up -d]
+  K --> L{Approve PROD?}
+  L -- "approve" --> M[Deploy PROD
+  self-hosted runner on prod VM]
+  L -- "reject/skip" --> N[Stop at DEV]
+  M --> O[Smoke tests & /health
+  Backends + Chroma/Azure Blob + AOAI]

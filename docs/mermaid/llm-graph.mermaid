@@ -1,0 +1,35 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+        __start__([<p>__start__</p>]):::first
+        intent(intent)
+        service(service)
+        faq(faq)
+        cv_review(cv_review)
+        course_to_career(course_to_career)
+        consultant(consultant)
+        fallback(fallback)
+        merge_results(merge_results)
+        generate_response(generate_response)
+        __end__([<p>__end__</p>]):::last
+        __start__ --> intent;
+        consultant --> merge_results;
+        course_to_career --> merge_results;
+        cv_review --> merge_results;
+        faq --> merge_results;
+        intent-.->|aggressive, urgent| fallback;
+        intent -.->|career_related| service;
+        intent -.->|chit_chat, off_topic| generate_response;
+        merge_results --> generate_response;
+        service --> faq;
+        service -.-> consultant;
+        service -.-> course_to_career;
+        service -.-> cv_review;
+        fallback --> __end__;
+        generate_response --> __end__;
+        classDef default fill:#f2f0ff,line-height:1.2
+        classDef first fill-opacity:0
+        classDef last fill:#bfb6fc

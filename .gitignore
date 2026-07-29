@@ -1,0 +1,58 @@
+# --- OS / IDE ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+.build/
+build/
+dist/
+pip-wheel-metadata/
+.pytest_cache/
+.mypy_cache/
+.pytype/
+.pyre/
+.ruff_cache/
+.coverage*
+htmlcov/
+
+# --- Environments & secrets ---
+.venv/
+venv/
+.python-version
+.env
+.env.*
+!.env.dev.example
+!.env.prod.example
+!.env.example
+**/secrets/
+**/*.secret
+
+# --- Node / Frontend ---
+frontend/node_modules/
+frontend/.next/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+yarn-error.log*
+pnpm-lock.yaml # keep if you prefer; remove this line if using pnpm
+
+# --- Docker / Infra / Data ---
+docker-compose.override.yml
+infra/.env
+infra/logs/
+infra/certs/
+infra/acme.json
+uploads/
+pgdata/
+.gradio/
+# --- Misc ---
+*.log
